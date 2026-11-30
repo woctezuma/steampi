@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steampi"
+version = "0.5.2"
+description = "Steam API on PyPI"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Wok", email = "wok@tuta.io" }]
+keywords = ["steam", "steamspy", "api"]
+dependencies = [
+    "python-Levenshtein>=0.26.0",
+    "requests>=2.31.0",
+    "steamspypi>=1.1.1",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Topic :: Games/Entertainment",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/woctezuma/steampi"
+
+[project.optional-dependencies]
+test = [
+    "flake8",
+    "mypy",
+    "types-requests",
+    "pytest",
+    "pytest-cov",
+]
+
+[tool.setuptools.packages.find]
+include = ["steampi*"]
+
+[tool.mypy]
+python_version = "3.10"
+disallow_untyped_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["steamspypi", "steamspypi.*", "Levenshtein", "Levenshtein.*"]
+ignore_missing_imports = true

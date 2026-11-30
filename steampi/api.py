@@ -1,29 +1,34 @@
+from __future__ import annotations
+
+import logging
 import pathlib
+from typing import Any
 
 import steampi.json_utils
 
+logger = logging.getLogger(__name__)
 
-def get_appdetails_url(app_id):
+
+def get_appdetails_url(app_id: str) -> str:
     url = 'https://store.steampowered.com/api/appdetails?appids=' + str(app_id)
     return url
 
 
-def download_app_details(app_id):
+def download_app_details(app_id: str) -> tuple[dict[str, Any], bool, int]:
     url = get_appdetails_url(app_id)
     (data, status_code) = steampi.json_utils.download_json_data(url)
     success_flag = bool(data is not None)
 
-    downloaded_app_details = {}
+    downloaded_app_details: dict[str, Any] = {}
 
-    if success_flag:
+    if data is not None:
         try:
             downloaded_app_details = data[app_id]['data']
         except KeyError:
-            print(
-                'No data found for appID = {} with status code = {}'.format(
-                    app_id,
-                    status_code,
-                ),
+            logger.warning(
+                'No data found for appID = %s with status code = %s',
+                app_id,
+                status_code,
             )
 
         try:
@@ -34,7 +39,7 @@ def download_app_details(app_id):
     return downloaded_app_details, success_flag, status_code
 
 
-def get_appdetails_filename(app_id):
+def get_appdetails_filename(app_id: str) -> str:
     # Objective: return the filename where app details for input appID are stored.
 
     data_path = steampi.json_utils.get_data_path() + "appdetails/"
@@ -48,7 +53,7 @@ def get_appdetails_filename(app_id):
     return data_filename
 
 
-def load_app_details(app_id):
+def load_app_details(app_id: str) -> tuple[Any, bool, int | None]:
     json_filename = get_appdetails_filename(app_id)
 
     try:

@@ -1,3 +1,5 @@
-python-Levenshtein==0.25.0
+# Exact pins for reproducible CI/dev installs.
+# Library metadata in pyproject.toml declares lower bounds for package consumers.
+python-Levenshtein==0.27.5
 requests==2.32.4
 steamspypi==1.1.1
