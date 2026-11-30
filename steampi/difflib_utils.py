@@ -1,17 +1,23 @@
+from __future__ import annotations
+
 import difflib
 import heapq
+import logging
+from typing import Any, Iterable
 
 from steampi.utils import build_lower_case_game_name_dictionary
 
+logger = logging.getLogger(__name__)
+
 
 def compute_all_game_name_distances_with_diff_lib(
-    input_game_name,
-    steamspy_database=None,
-    n=3,
-    junk_str='',
-    cutoff=0.6,
-    verbose=False,
-):
+    input_game_name: str,
+    steamspy_database: dict | None = None,
+    n: int = 3,
+    junk_str: str = '',
+    cutoff: float = 0.6,
+    verbose: bool = False,
+) -> dict[Any, float]:
     lower_case_input = input_game_name.lower()
 
     lower_case_game_name_dictionary = build_lower_case_game_name_dictionary(
@@ -28,7 +34,7 @@ def compute_all_game_name_distances_with_diff_lib(
         cutoff=cutoff,
     )
 
-    text_distances = {}
+    text_distances: dict[Any, float] = {}
 
     for lower_case_text, similarity_ratio in close_matches_and_similarity_ratios:
         app_id = lower_case_game_name_dictionary[lower_case_text]
@@ -39,19 +45,19 @@ def compute_all_game_name_distances_with_diff_lib(
         text_distances[app_id] = textual_distance
 
     if verbose:
-        print(f'\nSimilarity ratios: {close_matches_and_similarity_ratios}')
-        print(f'Text distances: {text_distances}')
+        logger.debug('Similarity ratios: %s', close_matches_and_similarity_ratios)
+        logger.debug('Text distances: %s', text_distances)
 
     return text_distances
 
 
 def get_close_matches_and_similarity_ratios(
-    word,
-    possibilities,
-    n=3,
-    cutoff=0.6,
-    junk_str='',
-):
+    word: str,
+    possibilities: Iterable[str],
+    n: int = 3,
+    cutoff: float = 0.6,
+    junk_str: str = '',
+) -> list[tuple[str, float]]:
     """Use SequenceMatcher to return list of the best "good enough" matches, along with the similarity ratios.
 
     Code inspired from:
@@ -90,7 +96,7 @@ def get_close_matches_and_similarity_ratios(
         raise ValueError(f"n must be > 0: {n!r}")
     if not 0.0 <= cutoff <= 1.0:
         raise ValueError(f"cutoff must be in [0.0, 1.0]: {cutoff!r}")
-    result = []
+    result: list[tuple[float, str]] = []
     if len(junk_str) > 0:
         s = difflib.SequenceMatcher(isjunk=lambda x: x in junk_str)
     else:

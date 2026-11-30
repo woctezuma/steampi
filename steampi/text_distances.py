@@ -1,16 +1,20 @@
+from __future__ import annotations
+
+from typing import Any
+
 from steampi.difflib_utils import compute_all_game_name_distances_with_diff_lib
 from steampi.levenshtein_utils import compute_all_game_name_distances_with_levenshtein
 
 
 def compute_all_game_name_distances(
-    input_game_name,
-    steamspy_database=None,
-    use_levenshtein_distance=True,
-    n=3,
-    junk_str='',
-    cutoff=0.6,
-    verbose=False,
-):
+    input_game_name: str,
+    steamspy_database: dict | None = None,
+    use_levenshtein_distance: bool = True,
+    n: int = 3,
+    junk_str: str = '',
+    cutoff: float = 0.6,
+    verbose: bool = False,
+) -> dict[Any, float]:
     if use_levenshtein_distance:
         # Levenshtein distance
         text_distances = compute_all_game_name_distances_with_levenshtein(
@@ -33,14 +37,14 @@ def compute_all_game_name_distances(
 
 
 def find_most_similar_game_names(
-    input_game_name,
-    steamspy_database=None,
-    use_levenshtein_distance=True,
-    n=3,
-    junk_str='',
-    cutoff=0.6,
-    verbose=False,
-):
+    input_game_name: str,
+    steamspy_database: dict | None = None,
+    use_levenshtein_distance: bool = True,
+    n: int = 3,
+    junk_str: str = '',
+    cutoff: float = 0.6,
+    verbose: bool = False,
+) -> tuple[list[Any], dict[Any, float]]:
     text_distances = compute_all_game_name_distances(
         input_game_name,
         steamspy_database=steamspy_database,
