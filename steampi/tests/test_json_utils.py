@@ -1,29 +1,50 @@
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 import steampi
+from steampi.tests.fake_data import FakeResponse
 
 
 class TestJsonUtilsMethods(unittest.TestCase):
-    def test_get_data_path(self):
+    def test_get_data_path(self) -> None:
         assert steampi.get_data_path() == 'data/'
 
-    def test_download_json_data(self):
-        app_id = '440'
-        url = 'https://store.steampowered.com/api/appdetails?appids=' + str(app_id)
-        _, status_code = steampi.download_json_data(url, verbose=True)
+    def test_download_json_data(self) -> None:
+        url = 'https://store.steampowered.com/api/appdetails?appids=440'
+        with mock.patch(
+            'requests.get',
+            return_value=FakeResponse({'hello': 'world'}, status_code=200),
+        ):
+            data, status_code = steampi.download_json_data(url, verbose=True)
+        assert data == {'hello': 'world'}
         assert status_code == 200
 
-    def test_save_json_data(self):
-        json_filename = 'unit_test.json'
-        json_data = {'hello, world': 37, 'hello, universe': 42}
-        assert steampi.save_json_data(json_filename, json_data)
+    def test_download_json_data_with_faulty_status_code(self) -> None:
+        url = 'https://store.steampowered.com/api/appdetails?appids=440'
+        with mock.patch(
+            'requests.get',
+            return_value=FakeResponse(None, status_code=404),
+        ):
+            data, status_code = steampi.download_json_data(url, verbose=True)
+        assert data is None
+        assert status_code == 404
 
-    def test_load_json_data(self):
-        json_filename = 'unit_test.json'
+    def test_save_json_data(self) -> None:
         json_data = {'hello, world': 37, 'hello, universe': 42}
-        steampi.save_json_data(json_filename, json_data)
-        loaded_data = steampi.load_json_data(json_filename)
-        assert len(loaded_data) > 0
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            json_filename = os.path.join(tmp_dir, 'unit_test.json')
+            assert steampi.save_json_data(json_filename, json_data)
+            assert os.path.isfile(json_filename)
+
+    def test_load_json_data(self) -> None:
+        json_data = {'hello, world': 37, 'hello, universe': 42}
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            json_filename = os.path.join(tmp_dir, 'unit_test.json')
+            steampi.save_json_data(json_filename, json_data)
+            loaded_data = steampi.load_json_data(json_filename)
+        assert loaded_data == json_data
 
 
 if __name__ == '__main__':
