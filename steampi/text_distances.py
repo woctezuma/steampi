@@ -15,6 +15,9 @@ def compute_all_game_name_distances(
     cutoff: float = 0.6,
     verbose: bool = False,
 ) -> dict[Any, float]:
+    if n <= 0:
+        raise ValueError(f'n must be > 0: {n!r}')
+
     if use_levenshtein_distance:
         # Levenshtein distance
         text_distances = compute_all_game_name_distances_with_levenshtein(
@@ -33,7 +36,12 @@ def compute_all_game_name_distances(
             verbose=verbose,
         )
 
-    return text_distances
+    sorted_app_ids = sorted(
+        text_distances.keys(),
+        key=lambda app_id: text_distances[app_id],
+    )[:n]
+
+    return {app_id: text_distances[app_id] for app_id in sorted_app_ids}
 
 
 def find_most_similar_game_names(
