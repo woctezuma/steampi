@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import requests
+
 import steampi
 from steampi.tests.fake_data import FakeResponse
 
@@ -16,8 +18,20 @@ class TestJsonUtilsMethods(unittest.TestCase):
         with mock.patch(
             'requests.get',
             return_value=FakeResponse({'hello': 'world'}, status_code=200),
-        ):
+        ) as mock_get:
             data, status_code = steampi.download_json_data(url, verbose=True)
+        mock_get.assert_called_once_with(url, timeout=10.0)
+        assert data == {'hello': 'world'}
+        assert status_code == 200
+
+    def test_download_json_data_with_custom_timeout(self) -> None:
+        url = 'https://store.steampowered.com/api/appdetails?appids=440'
+        with mock.patch(
+            'requests.get',
+            return_value=FakeResponse({'hello': 'world'}, status_code=200),
+        ) as mock_get:
+            data, status_code = steampi.download_json_data(url, timeout=1.5)
+        mock_get.assert_called_once_with(url, timeout=1.5)
         assert data == {'hello': 'world'}
         assert status_code == 200
 
@@ -30,6 +44,25 @@ class TestJsonUtilsMethods(unittest.TestCase):
             data, status_code = steampi.download_json_data(url, verbose=True)
         assert data is None
         assert status_code == 404
+
+    def test_download_json_data_with_request_errors(self) -> None:
+        url = 'https://store.steampowered.com/api/appdetails?appids=440'
+        for error in (requests.Timeout(), requests.ConnectionError()):
+            with self.subTest(error=type(error).__name__):
+                with mock.patch('requests.get', side_effect=error):
+                    data, status_code = steampi.download_json_data(url, verbose=False)
+                assert data is None
+                assert status_code is None
+
+    def test_download_json_data_with_invalid_json(self) -> None:
+        url = 'https://store.steampowered.com/api/appdetails?appids=440'
+        response = mock.Mock()
+        response.status_code = 200
+        response.json.side_effect = ValueError('Invalid JSON')
+        with mock.patch('requests.get', return_value=response):
+            data, status_code = steampi.download_json_data(url, verbose=False)
+        assert data is None
+        assert status_code == 200
 
     def test_save_json_data(self) -> None:
         json_data = {'hello, world': 37, 'hello, universe': 42}
