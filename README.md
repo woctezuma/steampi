@@ -57,10 +57,11 @@ import steamspypi
 steamspy_database = steamspypi.load()
 
 input_text = 'Crash Bandicoot'
-sorted_app_ids, text_distances = steampi.text_distances.find_most_similar_game_names(input_text,
-                                                                                     steamspy_database)
-
 num_games_to_print = 5
+sorted_app_ids, text_distances = steampi.text_distances.find_most_similar_game_names(input_text,
+                                                                                     steamspy_database,
+                                                                                     n=num_games_to_print)
+
 for i in range(num_games_to_print):
     similar_game_name = steamspy_database[sorted_app_ids[i]]
     print(similar_game_name)
