@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import requests
+
 import steampi
 from steampi.tests.fake_data import FAKE_APPDETAILS, FakeResponse
 
@@ -25,6 +27,13 @@ class TestApiMethods(unittest.TestCase):
         assert is_success
         assert status_code == 200
         assert app_details['release_date']['date'] == '10 Oct, 2007'
+
+    def test_download_app_details_with_request_error(self) -> None:
+        with mock.patch('requests.get', side_effect=requests.ConnectionError()):
+            app_details, is_success, status_code = steampi.download_app_details('440')
+        assert app_details == {}
+        assert not is_success
+        assert status_code is None
 
     def test_get_appdetails_filename(self) -> None:
         app_id = '440'

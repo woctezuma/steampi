@@ -22,15 +22,14 @@ def get_release_date_as_str(app_id: str) -> str | None:
 def get_release_date_as_datetime(app_id: str) -> datetime.datetime | None:
     release_date_as_str = get_release_date_as_str(app_id)
 
-    release_date: datetime.datetime | None = None
     if release_date_as_str:
-        try:
-            # Reference: https://stackoverflow.com/a/6557568/
-            release_date = datetime.datetime.strptime(release_date_as_str, '%d %b, %Y')
-        except ValueError:
-            release_date = datetime.datetime.strptime(release_date_as_str, '%b %d, %Y')
+        for date_format in ('%d %b, %Y', '%b %d, %Y'):
+            try:
+                return datetime.datetime.strptime(release_date_as_str, date_format)
+            except ValueError:
+                pass
 
-    return release_date
+    return None
 
 
 def get_release_year(app_id: str) -> int:

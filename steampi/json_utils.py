@@ -13,19 +13,33 @@ def get_data_path() -> str:
     return 'data/'
 
 
-def download_json_data(url: str, verbose: bool = True) -> tuple[Any, int]:
-    response = requests.get(url)
+def download_json_data(
+    url: str,
+    verbose: bool = True,
+    timeout: float = 10.0,
+) -> tuple[Any, int | None]:
+    try:
+        response = requests.get(url, timeout=timeout)
+    except requests.RequestException as error:
+        if verbose:
+            logger.warning('Failed to download url = %s: %s', url, error)
+        return None, None
 
-    if response.status_code == 200:
-        data = response.json()
-    else:
-        data = None
+    if response.status_code != 200:
         if verbose:
             logger.warning(
                 'Faulty response status code = %s for url = %s',
                 response.status_code,
                 url,
             )
+        return None, response.status_code
+
+    try:
+        data = response.json()
+    except ValueError as error:
+        if verbose:
+            logger.warning('Invalid JSON response for url = %s: %s', url, error)
+        return None, response.status_code
 
     return data, response.status_code
 

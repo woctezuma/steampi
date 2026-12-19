@@ -14,7 +14,7 @@ def get_appdetails_url(app_id: str) -> str:
     return url
 
 
-def download_app_details(app_id: str) -> tuple[dict[str, Any], bool, int]:
+def download_app_details(app_id: str) -> tuple[dict[str, Any], bool, int | None]:
     url = get_appdetails_url(app_id)
     (data, status_code) = steampi.json_utils.download_json_data(url)
     success_flag = bool(data is not None)
